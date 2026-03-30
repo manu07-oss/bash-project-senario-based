@@ -1,0 +1,49 @@
+Scenario: Monitor Disk Usage & Alert
+
+Problem Statement
+
+Disk space getting full can crash production systems.
+
+In companies, servers run critical apps. If disk > 80% → alerts should trigger (email/Slack).
+
+🧠 Approach / Solution Strategy
+Check disk usage using df
+Extract percentage
+Compare with threshold
+Trigger alert if exceeded
+⚙️ Method / Steps
+Use df -h to get disk usage
+Parse output using awk
+Compare with threshol
+
+
+#!/bin/bash
+
+THRESHOLD=80
+
+usage=$(df / | awk 'NR==2 {print $5}' | sed 's/%//')
+
+if [ "$usage" -gt "$THRESHOLD" ]; then
+    echo "⚠️ Disk usage is above threshold: $usage%"
+else
+    echo "✅ Disk usage is normal: $usage%"
+fi
+
+
+Explanation
+df / → checks root disk
+awk 'NR==2 {print $5}' → extracts usage column
+sed 's/%//' → removes %
+if condition → compares values
+
+Improvements (Enterprise Level)
+Send alert via email:
+mail -s "Disk Alert" user@example.com <<< "Disk usage is $usage%"
+Add logging:
+echo "$(date) - Disk usage: $usage%" >> disk.log
+Integrate with:
+Cron jobs
+Monitoring tools (Grafana, Datadog)
+
+Sample Output
+⚠️ Disk usage is above threshold: 85%
